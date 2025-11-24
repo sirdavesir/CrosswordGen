@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "crosswordgen"
+version = "0.1.0"
+description = "A crossword puzzle generation engine (NYT/LA Times style)."
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Crossword Generator Contributors" }]
+license = { text = "MIT" }
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "sqlalchemy",
+    "alembic",
+    "pydantic",
+    "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "black",
+    "ruff",
+    "mypy",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]

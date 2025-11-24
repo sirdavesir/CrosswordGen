@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from datetime import datetime, UTC
+from datetime import datetime, date
 from typing import Optional
 
-from sqlalchemy import Column, DateTime, Integer, String, Text
+from sqlalchemy import Column, DateTime, Integer, String, Text, Float, Date
 from sqlalchemy.orm import Mapped, mapped_column
 
 from crosswordgen.db.session import Base
@@ -14,9 +14,14 @@ class Entry(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     answer: Mapped[str] = mapped_column(String(64), index=True)
-    # metadata – frequency, tags, etc.
+    length: Mapped[Optional[int]] = mapped_column(Integer, index=True, nullable=True)
     frequency: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    quality_score: Mapped[Optional[float]] = mapped_column(Float, nullable=True)
+    pos: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
     tags: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
+    language: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    source: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
 
 
 class Clue(Base):
@@ -27,8 +32,13 @@ class Clue(Base):
     clue: Mapped[str] = mapped_column(Text)
     source: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     difficulty: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    type: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    source_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    author: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
+    language: Mapped[Optional[str]] = mapped_column(String(8), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(UTC)
+        DateTime, default=datetime.utcnow
     )
 
 
@@ -38,8 +48,7 @@ class Puzzle(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
     title: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     # JSON representation of the puzzle (grid + clues)
-    # For a more advanced schema, we might normalize this later.
     data: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(UTC)
+        DateTime, default=datetime.utcnow
     )

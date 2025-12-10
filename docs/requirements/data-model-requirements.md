@@ -112,7 +112,7 @@ another wordlist, custom imports).
 - `id`
 - `source_id` (link to Source)
 - `raw_word` (string as present in source)
-- `normalized_answer` (string after normalization, e.g., uppercased)
+- `answer` (string after normalization, e.g., uppercased)
 - `length` (integer; normalized, as used in crossword grids)
 
 **Source-specific metadata (examples from SCOWL):**
@@ -131,9 +131,9 @@ another wordlist, custom imports).
 
 **Relation to LexicalEntry:**
 
-- Many RawLexeme rows may map to one LexicalEntry (same `normalized_answer`).
+- Many RawLexeme rows may map to one LexicalEntry (same `answer`).
 - This mapping can be:
-  - Implicit (based on `normalized_answer`) or
+  - Implicit (based on `answer`) or
   - Explicit (foreign key from RawLexeme to LexicalEntry), depending on
     implementation.
 

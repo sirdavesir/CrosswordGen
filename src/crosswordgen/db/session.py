@@ -1,42 +1,39 @@
+
 from __future__ import annotations
 
 import os
-from typing import Generator
+from contextlib import contextmanager
+from typing import Iterator
 
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, Session, declarative_base
+from sqlalchemy.orm import sessionmaker, Session
 
-# Default to SQLite for dev, allow override to MySQL via DATABASE_URL
-DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./crossword.db")
+from crosswordgen.data.models import Base
 
-engine = create_engine(
-    DATABASE_URL,
-    future=True,
-    echo=False,
-)
+
+DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///crossword.db")
+
+# echo=False keeps SQLAlchemy quiet by default; can toggle via env if needed.
+engine = create_engine(DATABASE_URL, future=True)
 
 SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
     bind=engine,
+    autoflush=False,
+    autocommit=False,
+    expire_on_commit=False,
     future=True,
 )
 
-Base = declarative_base()
 
-
-def get_session() -> Generator[Session, None, None]:
-    """Dependency-style session provider (useful for FastAPI).
-
-    Example usage:
-
-    ```python
-    with SessionLocal() as session:
-        ...
-    ```
-    """
-    db = SessionLocal()
+@contextmanager
+def get_session() -> Iterator[Session]:
+    """Provide a transactional scope around a series of operations."""
+    session: Session = SessionLocal()
     try:
-        yield db
+        yield session
+        session.commit()
+    except Exception:
+        session.rollback()
+        raise
     finally:
-        db.close()
+        session.close()

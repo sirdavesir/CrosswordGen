@@ -19,10 +19,12 @@ env/
 *.dylib
 *.dll
 
-# Distribution / packaging
+# Distribution / packaging / Raw data
 build/
 dist/
 *.egg-info/
+ImportData/
 
 # SQLite DB (dev)
 crossword.db
+scowl.db

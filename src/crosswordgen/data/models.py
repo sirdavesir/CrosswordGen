@@ -224,6 +224,9 @@ class Puzzle(Base):
     # Grid stored as JSON or other serialized structure (implementation-defined)
     grid_json: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
+    # Circled cells: encoded as "r,c;r,c;..." using 0-based coords; NULL means none.
+    circled_cells: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+
     black_square_count: Mapped[Optional[int]] = mapped_column(
         Integer, nullable=True
     )

@@ -92,7 +92,7 @@ Represents a word or phrase that can appear as an answer in the grid.
 **Provenance:**
 
 - `primary_source_id` (reference to a Source record)
-- Optionally, a link to one or more RawLexeme records used to compute this
+- Optionally, a link to one or more SourceEntry records used to compute this
   canonical entry.
 
 **Constraints:**
@@ -102,7 +102,7 @@ Represents a word or phrase that can appear as an answer in the grid.
 
 ---
 
-### 2.2 RawLexeme (Source-Specific Entry)
+### 2.2 SourceEntry (Source-Specific Entry)
 
 Represents a single word entry as provided by an upstream source (e.g., SCOWL,
 another wordlist, custom imports).
@@ -131,10 +131,10 @@ another wordlist, custom imports).
 
 **Relation to LexicalEntry:**
 
-- Many RawLexeme rows may map to one LexicalEntry (same `answer`).
+- Many SourceEntry rows may map to one LexicalEntry (same `answer`).
 - This mapping can be:
   - Implicit (based on `answer`) or
-  - Explicit (foreign key from RawLexeme to LexicalEntry), depending on
+  - Explicit (foreign key from SourceEntry to LexicalEntry), depending on
     implementation.
 
 ---
@@ -157,7 +157,7 @@ input, etc.).
 
 **Use:**
 
-- Each RawLexeme and Clue can be associated with a Source.
+- Each SourceEntry and Clue can be associated with a Source.
 - Facilitates auditing, re-importing, and license compliance.
 
 ---
@@ -211,6 +211,8 @@ Represents a generated or authored puzzle.
 - `grid_json` or equivalent structured representation:
   - Letters and black squares.
   - May include numbering and cell coordinates.
+  - Indicates which cells, if any, are circled.
+  - Indicates which cells, if any, are rebuses and what letters they "contain".
 
 **Summary metrics:**
 
@@ -245,7 +247,7 @@ Represents a single across or down entry in a specific puzzle.
 
 ---
 
-### 2.7 PuzzleClue (ClueAssignment)
+### 2.7 PuzzleClue
 
 Links a Clue to a PuzzleEntry.
 
@@ -268,15 +270,15 @@ Links a Clue to a PuzzleEntry.
 ## 3. Relationships Overview
 
 - **Source**
-  - 1:N to RawLexeme
+  - 1:N to SourceEntry
   - 1:N to Clue
 
 - **LexicalEntry**
-  - Aggregates data from one or more RawLexeme rows.
+  - Aggregates data from one or more SourceEntry rows.
   - 1:N to Clue (via `answer`).
   - 1:N to PuzzleEntry (optional).
 
-- **RawLexeme**
+- **SourceEntry**
   - N:1 to Source
   - N:1 (optionally) to LexicalEntry
 
@@ -319,7 +321,7 @@ Links a Clue to a PuzzleEntry.
    - Schema should be compatible with both SQLite (dev/test) and MySQL (prod).
 
 4. **Auditability**
-   - Ability to trace a puzzle entry back to its LexicalEntry and RawLexeme
+   - Ability to trace a puzzle entry back to its LexicalEntry and SourceEntry
      sources when needed.
 
 ---
@@ -358,9 +360,9 @@ The following items remain to be decided during schema design:
 1. **Tag Storage Strategy**
    - Text column vs normalized tag tables vs hybrid approach.
 
-2. **LexicalEntry vs RawLexeme linkage**
+2. **LexicalEntry vs SourceEntry linkage**
    - Implicit (via `answer`) or explicit FK relationship.
-   - Whether to retain RawLexeme rows indefinitely or treat them as ephemeral
+   - Whether to retain SourceEntry rows indefinitely or treat them as ephemeral
      import-time artifacts.
 
 3. **Frequency vs Quality**
@@ -394,7 +396,7 @@ The following items remain to be decided during schema design:
 This data model is centered around:
 
 - **LexicalEntry** as the canonical answer unit.
-- **RawLexeme** as per-source raw data feeding into LexicalEntry.
+- **SourceEntry** as per-source raw data feeding into LexicalEntry.
 - **Clue** as answer-specific clue variants.
 - **Puzzle / PuzzleEntry / PuzzleClue** as the record of generated or authored
   puzzles.

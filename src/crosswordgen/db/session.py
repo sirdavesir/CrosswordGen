@@ -6,6 +6,7 @@ from contextlib import contextmanager
 from typing import Iterator
 
 from sqlalchemy import create_engine
+from sqlalchemy.engine import Engine
 from sqlalchemy.orm import sessionmaker, Session
 
 from crosswordgen.data.models import Base
@@ -23,6 +24,17 @@ SessionLocal = sessionmaker(
     expire_on_commit=False,
     future=True,
 )
+
+
+def get_engine(db_url: Optional[str] = None) -> Engine:
+    """
+    Return a SQLAlchemy Engine.
+
+    - If db_url is provided, use it.
+    - Otherwise, use DATABASE_URL (same value the module-level `engine` uses).
+    """
+    url = db_url or DATABASE_URL
+    return create_engine(url, future=True)
 
 
 @contextmanager

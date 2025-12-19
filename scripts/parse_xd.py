@@ -25,7 +25,7 @@ def puzzle_to_xd_text(puzzle: XdPuzzle) -> str:
     Notes:
     - Metadata comments are not preserved (they are not stored).
     - Extra blocks are written exactly as stored in puzzle.extra_blocks.
-    - We always emit exactly one blank line between sections.
+    - We always emit exactly two blank lines between sections.
     """
     lines = []
 
@@ -35,22 +35,22 @@ def puzzle_to_xd_text(puzzle: XdPuzzle) -> str:
     for key, value in puzzle.metadata.items():
         lines.append(f"{key}: {value}")
 
-    # 2) Blank line
-    lines.append("")
+    # 2) Blank lines
+    lines.extend(["", ""])
 
     # 3) Grid block
     lines.extend(puzzle.grid_rows)
 
-    # 4) Blank line
-    lines.append("")
+    # 4) Blank lines
+    lines.extend(["", ""])
 
     # 5) Across clues block
     for clue in puzzle.across_clues:
         # Expect direction "A" here, but we trust the object
         lines.append(_format_clue(clue))
 
-    # 6) Blank line
-    lines.append("")
+    # 6) Blank lines
+    lines.extend(["", ""])
 
     # 7) Down clues block
     for clue in puzzle.down_clues:
@@ -59,9 +59,9 @@ def puzzle_to_xd_text(puzzle: XdPuzzle) -> str:
 
     # 8) Extra blocks (if any)
     if puzzle.extra_blocks:
-        # Ensure there is a blank line before extra content
-        if lines and lines[-1] != "":
-            lines.append("")
+        # Ensure there are two blank lines before extra content
+        if lines[-2:] != ["", ""]:
+            lines.extend(["", ""])
         # extra_blocks were stored as raw lines from the original file
         lines.extend(puzzle.extra_blocks)
 

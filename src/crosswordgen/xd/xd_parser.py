@@ -151,8 +151,6 @@ def parse_xd_text(
         metadata[key] = value
 
     def parse_grid_line(raw: str) -> None:
-        if is_comment(raw):
-            return
         line = raw.rstrip("\n\r")
         if not line:
             # should be handled by blank line check before calling

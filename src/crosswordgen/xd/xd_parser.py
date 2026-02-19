@@ -24,7 +24,7 @@ class XdClue:
     direction: str  # "A" or "D"
     number: str     # clue number as text, e.g. "1", "14"
     clue: str       # clue text (normalized, stripped)
-    answer: str     # canonical answer (A–Z only, no spaces/punct)
+    answer: str     # raw answer text, case preserved
 
 
 @dataclass
@@ -104,7 +104,7 @@ def parse_xd_text(
     """
     lines = text.splitlines()
 
-    # Normalize: keep original lines, but we'll treat lines with only whitespace as blank.
+    # Normalize: keep original lines, but treat whitespace-only lines as blank.
     def is_blank(line: str) -> bool:
         return line.strip() == ""
 
@@ -155,14 +155,6 @@ def parse_xd_text(
         if not line:
             # should be handled by blank line check before calling
             return
-        # In lenient mode: normalize lowercase letters to uppercase
-        normalized_chars: List[str] = []
-        for ch in line:
-            if "a" <= ch <= "z":
-                ch = ch.upper()
-            normalized_chars.append(ch)
-        line = "".join(normalized_chars)
-
         # Basic validation
         allowed_extra = set("#.?")
         if any(
@@ -174,7 +166,7 @@ def parse_xd_text(
             # lenient: keep as-is
         grid_rows.append(line)
 
-    def parse_clue_line(raw: str, expected_direction: str) -> Optional[XdClue]:
+    def parse_clue_line(raw: str) -> Optional[XdClue]:
         """
         Parse a single clue line of the form:
             A<number>. <clue> ~ <answer>
@@ -196,9 +188,6 @@ def parse_xd_text(
         direction = stripped[0]
         if direction not in ("A", "D"):
             return None
-        if direction != expected_direction:
-            # This clue belongs to the other block; signal to caller
-            return None
 
         # Expect "<direction><number>. " prefix
         rest = stripped[1:]
@@ -216,9 +205,9 @@ def parse_xd_text(
                 raise XdParseError(f"Empty clue number in line: {raw!r}")
             return None
 
-        # Split on " ~ " to separate clue text from answer
-        tilde_index = after_dot.find("~")
-        if tilde_index <= 0:
+        # Split on the last "~" to separate clue text from answer.
+        tilde_index = after_dot.rfind("~")
+        if tilde_index < 0:
             if strict:
                 raise XdParseError(f"Missing '~' in clue line: {raw!r}")
             return None
@@ -231,16 +220,14 @@ def parse_xd_text(
                 raise XdParseError(f"Missing answer in clue line: {raw!r}")
             return None
 
-        # Normalize whitespace
+        # Normalize whitespace (clue text can be empty)
         clue_text = clue_text.strip()
         answer = answer_part.strip()
 
-        # In lenient mode we just trust answer is canonical; in strict mode we can
-        # enforce A–Z only.
+        # In strict mode we can enforce Aƒ?"Z only.
         if strict and not answer.isalpha():
             raise XdParseError(f"Non-alphabetic answer in clue line: {raw!r}")
 
-        answer = answer.upper()
 
         return XdClue(
             direction=direction,
@@ -290,60 +277,25 @@ def parse_xd_text(
             raise XdParseError(msg)
         # lenient: continue with empty grid
 
-    # Across clues
-    # Skip leading blank lines, then read A* clues until a blank line
-    # after we've started the across block.
-    across_started = False
+    # Clues (across/down inferred from the line itself; blank lines not required).
     while i < n:
         line = lines[i]
 
         if is_blank(line):
-            if not across_started:
-                # Skip blank lines between grid and first across clue
-                i += 1
-                continue
-            # We've already started across clues; this blank ends the block
             i += 1
-            break
+            continue
 
-        clue = parse_clue_line(line, expected_direction="A")
+        clue = parse_clue_line(line)
         if clue is not None:
-            across_clues.append(clue)
-            across_started = True
-        else:
-            # Non-clue or wrong-direction line in across block
-            if strict:
-                raise XdParseError(f"Unexpected line in across block: {line!r}")
-            # lenient: ignore and keep going
-        i += 1
-
-    # Down clues
-    down_started = False
-    while i < n:
-        line = lines[i]
-
-        if is_blank(line):
-            if not down_started:
-                # Skip blank lines between across and first down clue
-                i += 1
-                continue
-            # We've already started down clues; this blank ends the block
-            i += 1
-            break
-
-        clue = parse_clue_line(line, expected_direction="D")
-        if clue is not None:
-            down_clues.append(clue)
-            down_started = True
+            if clue.direction == "A":
+                across_clues.append(clue)
+            else:
+                down_clues.append(clue)
         else:
             if strict:
-                raise XdParseError(f"Unexpected line in down block: {line!r}")
-            # lenient: ignore and keep going
+                raise XdParseError(f"Unexpected line in clue block: {line!r}")
+            extra_blocks.append(line)
         i += 1
-
-    # Extra blocks: keep raw text (if any)
-    if i < n:
-        extra_blocks.extend(lines[i:])
 
     # Optional: basic structural checks (not too aggressive in lenient mode)
     if strict:

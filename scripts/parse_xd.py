@@ -35,7 +35,7 @@ def puzzle_to_xd_text(puzzle: XdPuzzle) -> str:
     for key, value in puzzle.metadata.items():
         lines.append(f"{key}: {value}")
 
-    # 2) Blank lines
+    # 2) Blank lines (over-separated on purpose to match caller expectations)
     lines.extend(["", ""])
 
     # 3) Grid block
@@ -79,7 +79,7 @@ def _format_clue(clue: XdClue) -> str:
     direction = clue.direction or "A"
     number = clue.number.strip()
     clue_text = clue.clue.strip()
-    answer = clue.answer.strip().upper()
+    answer = clue.answer.strip()
     return f"{direction}{number}. {clue_text} ~ {answer}"
 
 
@@ -122,6 +122,9 @@ def main(argv: list[str] | None = None) -> int:
         with open(args.output, "w", encoding="utf-8", newline="\n") as f:
             _write_output(xd_text, f)
     else:
+        if hasattr(sys.stdout, "reconfigure"):
+            # Avoid Windows console encoding issues by forcing UTF-8 output.
+            sys.stdout.reconfigure(encoding="utf-8")
         _write_output(xd_text, sys.stdout)
 
     return 0

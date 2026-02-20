@@ -1,32 +1,40 @@
 from __future__ import annotations
 
-from typing import List, Optional, Sequence
+from typing import List, Optional
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from .models import Entry, Clue, Puzzle
+from crosswordgen.data.models import Clue, LexicalEntry
 
 
 class EntryRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def add_entry(self, answer: str, frequency: int | None = None, tags: str | None = None) -> Entry:
-        entry = Entry(answer=answer.upper(), frequency=frequency, tags=tags)
+    def add_entry(self, answer: str, frequency: float | None = None, tags: str | None = None) -> LexicalEntry:
+        normalized = answer.strip().upper()
+        entry = LexicalEntry(
+            answer=normalized,
+            length=len(normalized),
+            frequency_score=frequency,
+            tags=tags,
+        )
         self.session.add(entry)
         self.session.commit()
         self.session.refresh(entry)
         return entry
 
-    def get_entry_by_answer(self, answer: str) -> Optional[Entry]:
-        stmt = select(Entry).where(Entry.answer == answer.upper())
+    def get_entry_by_answer(self, answer: str) -> Optional[LexicalEntry]:
+        normalized = answer.strip().upper()
+        stmt = select(LexicalEntry).where(LexicalEntry.answer == normalized)
         return self.session.execute(stmt).scalar_one_or_none()
 
-    def get_entries_by_prefix(self, prefix: str, limit: int = 100) -> List[Entry]:
+    def get_entries_by_prefix(self, prefix: str, limit: int = 100) -> List[LexicalEntry]:
+        normalized = prefix.strip().upper()
         stmt = (
-            select(Entry)
-            .where(Entry.answer.like(prefix.upper() + "%"))
+            select(LexicalEntry)
+            .where(LexicalEntry.answer.like(normalized + "%"))
             .limit(limit)
         )
         return list(self.session.execute(stmt).scalars())
@@ -44,10 +52,9 @@ class ClueRepository:
         difficulty: str | None = None,
     ) -> Clue:
         clue = Clue(
-            answer=answer.upper(),
-            clue=clue_text,
-            source=source,
-            difficulty=difficulty,
+            answer=answer.strip().upper(),
+            clue_text=clue_text,
+            difficulty_label=difficulty,
         )
         self.session.add(clue)
         self.session.commit()
@@ -55,25 +62,10 @@ class ClueRepository:
         return clue
 
     def get_clues_for_answer(self, answer: str, limit: int = 50) -> List[Clue]:
+        normalized = answer.strip().upper()
         stmt = (
             select(Clue)
-            .where(Clue.answer == answer.upper())
+            .where(Clue.answer == normalized)
             .limit(limit)
         )
-        return list(self.session.execute(stmt).scalars())
-
-
-class PuzzleRepository:
-    def __init__(self, session: Session) -> None:
-        self.session = session
-
-    def save_puzzle(self, title: str | None, data_json: str) -> Puzzle:
-        puzzle = Puzzle(title=title, data=data_json)
-        self.session.add(puzzle)
-        self.session.commit()
-        self.session.refresh(puzzle)
-        return puzzle
-
-    def get_recent_puzzles(self, limit: int = 20) -> List[Puzzle]:
-        stmt = select(Puzzle).order_by(Puzzle.created_at.desc()).limit(limit)
         return list(self.session.execute(stmt).scalars())

@@ -11,7 +11,7 @@ The output must include:
 - Completed grid
 - Across and Down entries with numbering
 - Clue lists
-- Exportable structured format (JSON minimum)
+- Exportable XD format
 
 ---
 
@@ -52,7 +52,7 @@ The output must include:
 ### 3.2 Metadata
 - Optional title
 - Difficulty label
-- Export JSON with:
+- Export XD with:
   - Grid
   - Entries
   - Clues

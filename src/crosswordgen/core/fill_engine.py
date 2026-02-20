@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
+from typing import Optional
 
+from .generator import CrosswordGenerator, GeneratorConfig, GeneratedPuzzle
 from .grid import Grid
 
 
@@ -13,41 +14,31 @@ class FillConfig:
     seed: Optional[int] = None
     min_word_length: int = 3
     enforce_symmetry: bool = True
+    block_density: float = 0.17
+    max_backtracks: int = 15000
 
 
 class FillEngine:
-    """Placeholder fill engine.
-
-    This class will evolve into a constraint-based engine that fills the grid
-    using a wordlist and quality metrics. For now, it only constructs an empty
-    grid according to the configuration.
-    """
-
-    def __init__(self) -> None:
-        # In the future, we may inject repositories or configuration here.
-        pass
+    """Facade for generating crossword grids."""
 
     def generate_empty_grid(self, config: FillConfig) -> Grid:
-        """Return an empty grid that satisfies basic structural constraints.
-
-        For now, this just allocates the grid without placing any blocks or fill.
-        """
         grid = Grid(config.rows, config.cols)
-        # Symmetry and block placement will be handled here later.
         return grid
 
-    def fill_grid(
-        self,
-        config: FillConfig,
-        candidate_words: Sequence[str],
-    ) -> Grid:
-        """Stub method for filling a grid.
-
-        Currently returns an empty grid. Later, this will:
-        - Place theme entries.
-        - Perform backtracking search over candidate words.
-        - Use heuristics and quality metrics to guide search.
-        """
-        grid = self.generate_empty_grid(config)
-        # TODO: implement real fill logic
-        return grid
+    def fill_grid(self, config: FillConfig, wordlist_path: Optional[str] = None,
+                  database_url: Optional[str] = None,
+                  difficulty: Optional[str] = None) -> GeneratedPuzzle:
+        generator = CrosswordGenerator()
+        gen_config = GeneratorConfig(
+            rows=config.rows,
+            cols=config.cols,
+            seed=config.seed,
+            min_word_length=config.min_word_length,
+            enforce_symmetry=config.enforce_symmetry,
+            block_density=config.block_density,
+            max_backtracks=config.max_backtracks,
+            difficulty=difficulty,
+            wordlist_path=wordlist_path,
+            database_url=database_url,
+        )
+        return generator.generate(gen_config)

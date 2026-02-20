@@ -1,14 +1,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Tuple
+from typing import List, Optional
 
 
 @dataclass
 class Cell:
     row: int
     col: int
-    letter: Optional[str] = None  # None for empty, '#' for black
+    letter: Optional[str] = None
     is_black: bool = False
 
     def __post_init__(self) -> None:
@@ -17,11 +17,7 @@ class Cell:
 
 
 class Grid:
-    """Represents a crossword grid.
-
-    This is intentionally simple for now and will evolve as we add numbering,
-    symmetry helpers, and validation.
-    """
+    """Represents a crossword grid of cells."""
 
     def __init__(self, rows: int, cols: int) -> None:
         self.rows = rows
@@ -36,33 +32,43 @@ class Grid:
     def in_bounds(self, row: int, col: int) -> bool:
         return 0 <= row < self.rows and 0 <= col < self.cols
 
-    def set_black(self, row: int, col: int) -> None:
+    def get_cell(self, row: int, col: int) -> Cell:
         if not self.in_bounds(row, col):
             raise IndexError("Cell out of bounds")
-        cell = self._cells[row][col]
+        return self._cells[row][col]
+
+    def set_black(self, row: int, col: int) -> None:
+        cell = self.get_cell(row, col)
         cell.is_black = True
         cell.letter = None
 
+    def clear_black(self, row: int, col: int) -> None:
+        cell = self.get_cell(row, col)
+        cell.is_black = False
+
     def set_letter(self, row: int, col: int, letter: str) -> None:
-        if not self.in_bounds(row, col):
-            raise IndexError("Cell out of bounds")
-        cell = self._cells[row][col]
+        cell = self.get_cell(row, col)
         if cell.is_black:
             raise ValueError("Cannot place a letter in a black cell")
         if len(letter) != 1:
             raise ValueError("Letter must be a single character")
         cell.letter = letter.upper()
 
+    def clear_letter(self, row: int, col: int) -> None:
+        cell = self.get_cell(row, col)
+        if cell.is_black:
+            return
+        cell.letter = None
+
     def get_letter(self, row: int, col: int) -> Optional[str]:
-        if not self.in_bounds(row, col):
-            raise IndexError("Cell out of bounds")
-        return self._cells[row][col].letter
+        cell = self.get_cell(row, col)
+        return cell.letter
 
     def as_text(self) -> List[str]:
-        """Return a simple text representation (for debugging)."""
+        """Return a row-wise grid rendering using '#' and '.' placeholders."""
         lines: List[str] = []
         for row in self._cells:
-            line_chars = []
+            line_chars: List[str] = []
             for cell in row:
                 if cell.is_black:
                     line_chars.append("#")

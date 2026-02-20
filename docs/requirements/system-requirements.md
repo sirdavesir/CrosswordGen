@@ -53,14 +53,14 @@ the Crossword Generator system.
   - Grid cells, numbering, and entries.
   - Across and down clue lists.
 - The system shall export puzzles in at least:
-  - A JSON format suitable for programmatic consumption.
+  - The XD format suitable for programmatic and human consumption.
 - Future requirement: export to additional formats (PDF, .puz, etc.).
 
 ### 1.6 Command-Line Interface (CLI)
 
 - The system shall provide CLI commands to:
   - Generate a puzzle from a configuration file or CLI arguments.
-  - Export the result to JSON.
+  - Export the result to XD.
   - In the future, additional commands for analyzing or scoring puzzles.
 
 ## 2. Non-Functional Requirements

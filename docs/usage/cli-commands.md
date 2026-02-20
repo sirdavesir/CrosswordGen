@@ -12,10 +12,10 @@ python -m crosswordgen.cli.main --help
 Example:
 
 ```bash
-python -m crosswordgen.cli.main generate --size 15x15 --output puzzle.json
+python -m crosswordgen.cli.main generate --size 15x15 --output puzzle.xd
 ```
 
-This generates a puzzle (currently an empty grid placeholder) and saves it to `puzzle.json`.
+This generates a puzzle in XD format and saves it to `puzzle.xd`.
 
 ---
 
